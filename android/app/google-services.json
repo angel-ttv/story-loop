@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "921030234359",
+    "firebase_url": "https://literagramapp-default-rtdb.firebaseio.com",
+    "project_id": "literagramapp",
+    "storage_bucket": "literagramapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:921030234359:android:8545fe10a010ace85443f2",
+        "android_client_info": {
+          "package_name": "com.example.sense_vora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "921030234359-6vheokcjk0rne3lph09ck6ameoied1qk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqXwBj8lD39xclQWkLJXIBFVce7zPVTRo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "921030234359-6vheokcjk0rne3lph09ck6ameoied1qk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

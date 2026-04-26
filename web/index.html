@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clon Estilo Telegram</title>
+    <style>
+        /* --- Variables de Estilo (Tema Telegram) --- */
+        :root {
+            --tg-blue: #3390ec;
+            --tg-bg-main: #ffffff;
+            --tg-bg-secondary: #f4f4f5; /* Fondo de la lista de chats */
+            --tg-border: #dfe1e5;
+            --tg-text-main: #000000;
+            --tg-text-secondary: #707579;
+            --tg-bubble-out: #eeffde; /* Verde muy pálido estilo Telegram */
+            --tg-bubble-in: #ffffff;
+            --tg-hover: #f1f1f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-color: var(--tg-bg-secondary);
+        }
+
+        /* --- Barra Lateral (Lista de Chats) --- */
+        .sidebar {
+            width: 350px;
+            background-color: var(--tg-bg-main);
+            border-right: 1px solid var(--tg-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Botón de menú hamburguesa (las 3 líneas) */
+        .hamburger-menu {
+            cursor: pointer;
+            color: var(--tg-text-secondary);
+            font-size: 24px;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            background-color: var(--tg-bg-secondary);
+            border-radius: 22px;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            margin-left: 10px;
+            color: var(--tg-text-main);
+        }
+
+        .chat-list {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: var(--tg-hover);
+        }
+
+        .chat-item.active {
+            background-color: #2b5278; /* Azul oscuro para selección activa */
+        }
+        
+        .chat-item.active * {
+            color: white; /* Texto blanco si está activo */
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #ccc;
+            margin-right: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        /* Colores aleatorios para avatares */
+        .avatar.blue { background-color: var(--tg-blue); }
+        .avatar.orange { background-color: #e67e22; }
+        .avatar.purple { background-color: #9b59b6; }
+
+        .chat-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .chat-name-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: var(--tg-text-secondary);
+        }
+
+        .chat-preview {
+            font-size: 14px;
+            color: var(--tg-text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- Área Principal del Chat --- */
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #b3cde0; /* Fondo base antes de la imagen */
+            /* Patrón de fondo opcional estilo Telegram */
+            background-image: radial-gradient(#9abdd3 15%, transparent 16%), radial-gradient(#9abdd3 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .chat-header {
+            background-color: var(--tg-bg-main);
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--tg-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .header-info h3 {
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .header-info span {
+            font-size: 13px;
+            color: var(--tg-text-secondary);
+        }
+
+        .header-actions {
+            color: var(--tg-text-secondary);
+            font-size: 20px;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .message {
+            max-width: 60%;
+            padding: 8px 12px;
+            border-radius: 12px; /* Bordes más redondeados */
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message.incoming {
+            background-color: var(--tg-bubble-in);
+            align-self: flex-start;
+            border-bottom-left-radius: 0; /* Pico de burbuja */
+        }
+
+        .message.outgoing {
+            background-color: var(--tg-bubble-out);
+            align-self: flex-end;
+            border-bottom-right-radius: 0; /* Pico de burbuja */
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #a0a0a0;
+            float: right;
+            margin-left: 10px;
+            margin-top: 5px;
+        }
+
+        .message.outgoing .message-time {
+            color: #55a65a; /* Tono verdoso para el check de leído */
+        }
+
+        /* --- Área de Input --- */
+        .input-area {
+            background-color: var(--tg-bg-main);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .input-icon {
+            color: var(--tg-text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .input-icon:hover {
+            color: var(--tg-blue);
+        }
+
+        .input-area input {
+            flex-grow: 1;
+            padding: 12px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+
+        /* Scrollbar personalizada (más estética) */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="hamburger-menu">&#9776;</div> 
+            <div class="search-bar">
+                <span>&#128269;</span> <input type="text" placeholder="Buscar">
+            </div>
+        </div>
+
+        <div class="chat-list">
+            <div class="chat-item active">
+                <div class="avatar blue">DA</div>
+                <div class="chat-info">
+                    <div class="chat-name-row">
+                        <span class="chat-name">Dev Team</span>
+                        <span class="chat-time">10:30</span>
+                    </div>
+                    <div class="chat-preview">Tú: ¿Qué tal el nuevo frontend?</div>
+                </div>
+            </div>
+
+            <div class="chat-item">
+                <div class="avatar orange">M</div>
+                <div class="chat-info">
+                    <div class="chat-name-row">
+                        <span class="chat-name">Mamá</span>
+                        <span class="chat-time">09:15</span>
+                    </div>
+                    <div class="chat-preview">Compra pan por favor</div>
+                </div>
+            </div>
+
+            <div class="chat-item">
+                <div class="avatar purple">C</div>
+                <div class="chat-info">
+                    <div class="chat-name-row">
+                        <span class="chat-name">Canal de Noticias</span>
+                        <span class="chat-time">Ayer</span>
+                    </div>
+                    <div class="chat-preview">Nueva actualización disponible...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header">
+            <div class="header-info">
+                <h3>Dev Team</h3>
+                <span>13 miembros, 4 en línea</span>
+            </div>
+            <div class="header-actions">
+                &#8942; </div>
+        </div>
+
+        <div class="messages-container">
+            <div class="message incoming">
+                ¡Hola a todos! ¿Vieron el diseño estilo Telegram?
+                <span class="message-time">10:28</span>
+            </div>
+            
+            <div class="message incoming">
+                Se ve mucho más limpio que el anterior.
+                <span class="message-time">10:29</span>
+            </div>
+
+            <div class="message outgoing">
+                ¡Sí! Estoy ajustando los colores ahora mismo. Se siente más fluido.
+                <span class="message-time">10:30 &#10003;&#10003;</span>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <span class="input-icon">&#128206;</span> <input type="text" placeholder="Escribe un mensaje...">
+            <span class="input-icon">&#128512;</span> <span class="input-icon" style="color: var(--tg-blue)">&#10148;</span> </div>
+    </div>
+
+</body>
+</html>
